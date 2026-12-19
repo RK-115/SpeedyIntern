@@ -11,19 +11,22 @@ with open("bedrijven.csv", newline="")as file:
     for row in reader:
         b_I.append(row)
 
-# print(b_I[1]['bedrijf'])
 
 
 
-def aanhef(): #aanhef bedrijf en persoonlijke_zin
-    for row in b_I:
+def aanhef(row) -> str : #aanhef bedrijf en persoonlijke_zin
         if not row["contactpersoon"]:
             return f"Beste team van {row["bedrijf"]}"
         else:
-            return  f"Beste {row["contactpersoon"]}"
-
-print(aanhef())
+            return f"Beste {row["contactpersoon"]}"
 
 
-        
-# print(mail.format())
+
+print(mail.format(
+        aanhef=aanhef(row),
+        persoonlijke_zin=row["persoonlijke_zin"],
+        bedrijf=row["bedrijf"]
+        ))
+
+
+
