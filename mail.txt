@@ -2,7 +2,7 @@ Onderwerp: Stage mbo-4 Software Developer – interesse in industriële automati
 
 {aanhef}
 
-Ik ben Rayaan Khachabi, student Software Developer (mbo-4) aan het Da Vinci College, en ik zoek een stage bij een bedrijf in industriële automatisering. {persoonlijke_zin}
+Ik ben {name}, student Software Developer (mbo-4) aan het Da Vinci College, en ik zoek een stage bij een bedrijf in industriële automatisering. {persoonlijke_zin}
 
 Ik werk met Python, SQL, Flask en Git. Op mijn GitHub staat onder andere een webapplicatie met database, zoek- en sorteerfuncties en grafieken: [LINK NAAR GITHUB]
 
@@ -14,5 +14,5 @@ Zou ik een keer langs mogen komen of kort mogen bellen?
 
 Met vriendelijke groet,
 
-Rayaan Khachabi
-[telefoon] | [email] | [linkedin]
+{name}
+[phone_number] | [email] | [linkedin]
