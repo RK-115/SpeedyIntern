@@ -15,4 +15,4 @@ Zou ik een keer langs mogen komen of kort mogen bellen?
 Met vriendelijke groet,
 
 {name}
-[phone_number] | [email] | [linkedin]
+[{phone_number}] | [{email}] | [{linkedin}]

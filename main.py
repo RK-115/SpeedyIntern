@@ -1,5 +1,8 @@
 import csv 
 import json
+import re
+
+
 
 # stores the mail.txt file as mail
 with open("mail.txt", "r")as mailfile:
@@ -18,20 +21,63 @@ with open("bedrijven.csv", newline="")as file:
         b_i.append(row)
 
 
-def aanhef(row) -> str : #aanhef bedrijf en persoonlijke_zin
-        if not row["contactpersoon"]:
-            return f"Beste team van {row["bedrijf"]}"
-        else:
-            return f"Beste {row["contactpersoon"]}"
+def aanhef(row) -> str :
+    """
+    aanhef bedrijf en persoonlijke_zin
+    """
+    if not row["contactpersoon"]:
+        return f"Beste team van {row["bedrijf"]}"
+    else:
+        return f"Beste {row["contactpersoon"]}"
 
+
+def check_elgibility(row) -> bool:
+    """
+    check if the company is elgible
+    """
+    check_email = re.search(r"\w+@\w+\.\w", row['email'])
+    if not check_email == None:
+        if row['persoonlijke_zin']:
+            if not row['status']:
+                return True
+    return False
+
+def save_elgible_rows() -> list:
+    elgible_rows = []
+    for row in b_i:
+        if check_elgibility(row):
+            elgible_rows.append(row)
+    return elgible_rows
 
 def format_email(row):
+    """
+    format the email, fill in the {} brackets with data
+    """
     mail_setup = mail.format(
         aanhef=aanhef(row),
         persoonlijke_zin=row["persoonlijke_zin"],
         bedrijf=row["bedrijf"],
-        name=my_info['name']
+        name=my_info['name'],
+        phone_number=my_info['phone_number'],
+        email=my_info['email'],
+        linkedin=my_info['linkedin'],
     )
     return mail_setup
 
-print(format_email(row))
+def filter_dupes():
+    seen = set()
+    elgible_rows = save_elgible_rows()
+    fresh_elgible_rows = []
+    for row in elgible_rows:
+        name = (row["bedrijf"])
+        if not name in seen:
+            seen.add(name)
+            fresh_elgible_rows.append(row)
+    return fresh_elgible_rows
+            
+def emailsender():
+    for row in filter_dupes():
+        message = format_email(row)
+        print(message)
+        break
+emailsender()
