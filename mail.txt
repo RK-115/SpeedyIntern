@@ -1,12 +1,12 @@
-Onderwerp: Stage mbo-4 Software Developer – interesse in industriële automatisering
+Stageaanvraag MBO-4 Software Developer
 
-{aanhef}
+{aanhef},
 
 Ik ben {name}, student Software Developer (mbo-4) aan het Da Vinci College, en ik zoek een stage bij een bedrijf in industriële automatisering. {persoonlijke_zin}
 
-Ik werk met Python, SQL, Flask en Git. Op mijn GitHub staat onder andere een webapplicatie met database, zoek- en sorteerfuncties en grafieken: [LINK NAAR GITHUB]
+Ik werk met Python, SQL, Flask en Git. Op mijn GitHub staat onder andere een webapplicatie met database, zoek- en sorteerfuncties en grafieken: {link_naar_github}
 
-Ik kan bijvoorbeeld helpen met HMI- of dashboardschermen, scripts om data uit machines te verwerken, testen of documentatie.
+Ik kan bijvoorbeeld helpen met HMI- of [TODO] dashboardschermen, scripts om data uit machines te verwerken, testen of documentatie.
 
 Als {bedrijf} nog geen erkend leerbedrijf is voor mijn opleiding, kan mijn school helpen om dat via SBB te regelen.
 
@@ -15,4 +15,4 @@ Zou ik een keer langs mogen komen of kort mogen bellen?
 Met vriendelijke groet,
 
 {name}
-[{phone_number}] | [{email}] | [{linkedin}]
+{phone_number} | {email} | {linkedin}

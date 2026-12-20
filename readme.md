@@ -1,0 +1,1 @@
+send a maximum of 15 emails a day per email
