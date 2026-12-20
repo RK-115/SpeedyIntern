@@ -1,7 +1,10 @@
 import csv 
 import json
 import re
-
+import getpass
+import smtplib
+from email.message import EmailMessage
+from datetime import date
 
 
 # stores the mail.txt file as mail
@@ -26,9 +29,9 @@ def aanhef(row) -> str :
     aanhef bedrijf en persoonlijke_zin
     """
     if not row["contactpersoon"]:
-        return f"Beste team van {row["bedrijf"]}"
+        return f"Beste team van {row['bedrijf']}"
     else:
-        return f"Beste {row["contactpersoon"]}"
+        return f"Beste {row['contactpersoon']}"
 
 
 def check_elgibility(row) -> bool:
@@ -74,10 +77,42 @@ def filter_dupes():
             seen.add(name)
             fresh_elgible_rows.append(row)
     return fresh_elgible_rows
-            
+
+
+
+def upd_status(row) -> None:
+    """
+    updates the status and send date to the b_I row list 
+    and then writes to the csv file holding the company info
+    """
+    row['status'] = "verstuurd"
+    row['verstuurd_op'] = date.today().isoformat()
+
+    with open("bedrijven.csv", "w", newline="", encoding="utf-8")as writefile:
+        writer = csv.DictWriter(
+            writefile,
+            fieldnames=["bedrijf", "email", "contactpersoon", "persoonlijke_zin", "status", "verstuurd_op"],
+            delimiter=";"
+        )
+        writer.writeheader()
+        writer.writerows(b_i)
+
+
 def emailsender():
     for row in filter_dupes():
         message = format_email(row)
         print(message)
         break
-emailsender()
+
+
+# handling password and email sending
+msg = EmailMessage()
+msg["From"] = "rkhachabi5@gmail.com"
+msg["To"] = "rkhachabi5@gmail.com"
+msg["Subject"] = "Test from Python"
+msg.set_content("Hi, this is my first email from Python!")
+print("your app password ",my_info['app_password'])
+password = getpass.getpass('insert google app password: ')
+with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+    server.login("rkhachabi5@gmail.com", password)
+    server.send_message(msg)
