@@ -6,7 +6,7 @@ Ik ben {name}, student Software Developer (mbo-4) aan het Da Vinci College, en i
 
 Ik werk met Python, SQL, Flask en Git. Op mijn GitHub staat onder andere een webapplicatie met database, zoek- en sorteerfuncties en grafieken: {link_naar_github}
 
-Ik kan bijvoorbeeld helpen met HMI- of [TODO] dashboardschermen, scripts om data uit machines te verwerken, testen of documentatie.
+Ik kan bijvoorbeeld helpen met HMI- of dashboardschermen, scripts om data uit machines te verwerken, testen of documentatie.
 
 Als {bedrijf} nog geen erkend leerbedrijf is voor mijn opleiding, kan mijn school helpen om dat via SBB te regelen.
 

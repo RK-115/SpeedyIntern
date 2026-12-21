@@ -8,20 +8,31 @@ from datetime import date
 import time
 import os
 
-
+#some variables
 MAX_PER_DAY = 15
-count_emails_today = 0
+count_emails = 0
+follow_up_rows = []
 
 # stores the mail.txt file as mail
 with open("mail.txt", "r", encoding='utf-8')as mailfile:
     mail = mailfile.read()
     onderwerp, text = mail.split("\n", 1)
 
+with open("opvolgmail.txt", "r", encoding='utf-8')as followup_file:
+    followup_mail = followup_file.read()
+    followup_onderwerp, followup_text = followup_mail.split("\n", 1)
+
 
 # stores the my_info file as my_info
 with open("my_info.json", "r", encoding="utf-8")as infofile:
     my_info = json.load(infofile)
 
+def follow_up(row) -> bool:
+    if row['status'] == "verstuurd":
+        day_difference = date.today() - date.fromisoformat(row['verstuurd_op'])
+        if day_difference.days >= 7:
+            return True
+    return False
 
 # stores the bedrijven.csv file as b_i
 with open("bedrijven.csv", newline="", encoding='utf-8-sig')as file:
@@ -32,10 +43,14 @@ with open("bedrijven.csv", newline="", encoding='utf-8-sig')as file:
         b_i.append(row)
 
         if row["verstuurd_op"] == date.today().isoformat():
-            count_emails_today +=1
+            count_emails +=1
+        if row["opgevolgd_op"] == date.today().isoformat():
+            count_emails +=1
 
-
-
+        if follow_up(row):
+            follow_up_rows.append(row)
+        
+# like the introduction to the person 
 def aanhef(row) -> str :
     """
     aanhef bedrijf en persoonlijke_zin
@@ -45,7 +60,7 @@ def aanhef(row) -> str :
     else:
         return f"Beste {row['contactpersoon']}"
 
-
+# check if the data row meets the requirements
 def check_elgibility(row) -> bool:
     """
     check if the company is elgible
@@ -54,6 +69,7 @@ def check_elgibility(row) -> bool:
     if not check_email == None:
         if row['persoonlijke_zin']:
             if not row['status']:
+                
                 return True
     return False
 
@@ -87,15 +103,21 @@ def filter_dupes() -> list:
             fresh_elgible_rows.append(row)
     return fresh_elgible_rows
 
-
+        
 
 def upd_status(row) -> None:
     """
     updates the status and send date to the b_I row list 
     and then writes to the csv file holding the company info
     """
-    row['status'] = "verstuurd"
-    row['verstuurd_op'] = date.today().isoformat()
+    if row['status'] == '':
+        row['status'] = "verstuurd"
+        row['verstuurd_op'] = date.today().isoformat()
+    elif row['status'] == 'verstuurd':
+        row['status'] = 'opgevolgd'
+        row['opgevolgd_op'] = date.today().isoformat()
+
+    
 
     if kolommen is None:
         raise SystemExit("bedrijven.csv heeft geen kolommen!")
@@ -109,12 +131,13 @@ def upd_status(row) -> None:
         writer.writeheader()
         writer.writerows(b_i)
     os.replace("bedrijven.tmp", "bedrijven.csv")
+
     
-def format_email(row):
+def format_email(row, subject, body):
     """
     format the email, fill in the {} brackets with data
     """
-    mail_setup = text.format(
+    mail_setup = body.format(
         aanhef=aanhef(row),
         persoonlijke_zin=row["persoonlijke_zin"],
         bedrijf=row["bedrijf"],
@@ -127,43 +150,68 @@ def format_email(row):
     msg = EmailMessage()
     msg["From"] = my_info['email']
     msg["To"] =  my_info['email']#row['email']
-    msg["Subject"] = onderwerp
+    msg["Subject"] = subject
     msg.set_content(mail_setup)
     return msg
+
+
+def checklimit(count) -> bool:
+    """
+    checks if the daily email limit has been hit
+    """
+    if count >= MAX_PER_DAY:
+        print("Limit has been reached!")
+        return True
+    return False
+
 
 def main():
     """
     the main function that runs the whole program
     """
-    local_count_emails_today = count_emails_today
-    if local_count_emails_today < MAX_PER_DAY:
+    local_count_emails = count_emails
+    if not checklimit(local_count_emails):
         placeholders = re.findall(r"\[[^\]]+\]",mail)
-        if placeholders == None:
+        if not placeholders:
             password = getpass.getpass('insert google app password: ')
             try:
                 with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
                     server.login(my_info['email'], password)
 
                     for row in filter_dupes():
-                        print(f"zou versturen naar: {row['bedrijf']} ({row['email']})")
 
-                        # server.send_message(format_email(row))
-                        # print(f"Verstuurd: {row['bedrijf']}")
+                        server.send_message(format_email(row, onderwerp, text))
+                        print(f"Verstuurd: {row['bedrijf']}")
                         time.sleep(1)
+                    
+                    
+                        upd_status(row)
+                        local_count_emails += 1
 
-                        # upd_status(row)
-                        # local_count_emails_today += 1
+                        if checklimit(local_count_emails):
+                            return
+                        
+                    print("starting to send followups")
+                    for row in follow_up_rows:
+                        
+                        server.send_message(format_email(row, followup_onderwerp, followup_text))
+                        print(f"Verstuurd: {row['bedrijf']}")
+                        time.sleep(1)
+                    
+                        upd_status(row)
+                        local_count_emails += 1
 
-                        if local_count_emails_today >= MAX_PER_DAY:
-                            print("Limit has been reached!")
-                            break
+                        if checklimit(local_count_emails):
+                            return             
+
 
 
             except smtplib.SMTPAuthenticationError:
                 print("Incorrect *App Password*!")
+            except smtplib.SMTPServerDisconnected:
+                print("Gmail closed the connection. Try again later")
         else:
             print("Missing parameters in mail.txt:", placeholders)
-    else:
-        print("You have reached the daily limit!")
+
 if __name__ == "__main__":
     main()
